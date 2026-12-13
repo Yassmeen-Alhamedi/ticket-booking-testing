@@ -40,3 +40,17 @@ focused test that expects IllegalArgumentException.
 and totalOrdersInLastYear < 0 are invalid inputs. They are
 not part of the pair-wise table; each one has its own
 focused test that expects IllegalArgumentException.
+
+## 3. Pair-wise Test Table
+
+Only valid blocks are used. The infeasible pair (NEW, ≥ 10)
+is excluded.
+
+| Row | customerType | Orders block (value) | Newsletter | Expected discount |
+|---|---|---|---|---|
+| 1 | NEW | 0–9 (0) | true | 7% (5 + 2) |
+| 2 | NEW | 0–9 (9) | false | 5% (5) |
+| 3 | REGULAR | 0–9 (5) | true | 10% (5 + 2 + 3) |
+| 4 | REGULAR | ≥ 10 (10) | false | 13% (5 + 3 + 5) |
+| 5 | PREMIUM | ≥ 10 (10) | true | 15% (5 + 2 + 5 + 5 = 17, capped at 15) |
+| 6 | PREMIUM | 0–9 (3) | false | 10% (5 + 5) |

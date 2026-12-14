@@ -87,3 +87,31 @@ row would leave a pair uncovered.
 **Compared with exhaustive testing:** all feasible combinations
 would need 3 × 2 × 2 − 2 = 10 rows. The pair-wise set reduces
 this to 6 rows while still covering every feasible pair.
+
+## 5. Limitations of Pair-wise Testing
+
+**Only 2-way interactions are guaranteed.** Pair-wise coverage
+ensures every pair of blocks appears together, but not every
+combination of three blocks. A fault that only appears when
+three values combine can be missed.
+
+**Example from this model:** the 15% cap is only reached when
+PREMIUM, ≥ 10 orders, and newsletter = true appear together
+(5 + 5 + 5 + 2 = 17). This is a 3-way combination. Our table
+happens to include it in row 5, but another valid pair-wise
+table might not. That is why the cap also needs its own
+focused test.
+
+**One value per block.** Each row uses one representative value
+from each block. A fault at another value inside the same block
+may be missed. We reduced this risk by choosing boundary values
+(0, 9, and 10), where the loyalty bonus changes.
+
+**The model must be correct.** Pair-wise testing only covers the
+blocks we defined. If a block or constraint is missing or wrong,
+the generated tests will not detect faults related to it.
+
+**Invalid inputs are not covered.** The pair-wise table only
+contains valid blocks, so null customerType, negative order
+counts, and the infeasible (NEW, ≥ 10) case need separate
+focused tests.

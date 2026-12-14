@@ -54,3 +54,36 @@ is excluded.
 | 4 | REGULAR | ≥ 10 (10) | false | 13% (5 + 3 + 5) |
 | 5 | PREMIUM | ≥ 10 (10) | true | 15% (5 + 2 + 5 + 5 = 17, capped at 15) |
 | 6 | PREMIUM | 0–9 (3) | false | 10% (5 + 5) |
+
+## 4. Coverage Justification
+
+**Feasible pairs covered (15 in total):**
+
+| Pair type | Pairs | Covered by rows |
+|---|---|---|
+| customerType × orders | (NEW, 0–9) | 1, 2 |
+| | (REGULAR, 0–9) | 3 |
+| | (REGULAR, ≥ 10) | 4 |
+| | (PREMIUM, ≥ 10) | 5 |
+| | (PREMIUM, 0–9) | 6 |
+| customerType × newsletter | (NEW, true), (NEW, false) | 1, 2 |
+| | (REGULAR, true), (REGULAR, false) | 3, 4 |
+| | (PREMIUM, true), (PREMIUM, false) | 5, 6 |
+| orders × newsletter | (0–9, true) | 1, 3 |
+| | (0–9, false) | 2, 6 |
+| | (≥ 10, true) | 5 |
+| | (≥ 10, false) | 4 |
+
+**Excluded:** (NEW, ≥ 10) is infeasible (see Section 2).
+
+**Why 6 rows is the minimum:** customerType has 3 blocks and
+newsletter has 2, so covering all customerType × newsletter
+pairs alone needs at least 3 × 2 = 6 rows.
+
+**No redundant rows:** each row is the only row that covers
+one of the customerType × newsletter pairs, so removing any
+row would leave a pair uncovered.
+
+**Compared with exhaustive testing:** all feasible combinations
+would need 3 × 2 × 2 − 2 = 10 rows. The pair-wise set reduces
+this to 6 rows while still covering every feasible pair.

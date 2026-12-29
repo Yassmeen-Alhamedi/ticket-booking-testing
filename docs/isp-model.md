@@ -21,6 +21,12 @@ is one of the three values or null.
 **Why split orders at 10:** the 5% loyalty bonus starts
 at 10 orders, so this boundary changes the result.
 
+**Boundaries:** the order-count blocks meet at two
+boundaries: -1 | 0 (invalid vs. 0–9) and 9 | 10
+(0–9 vs. ≥ 10). The tests use the values on both sides
+of each boundary: -1 for the invalid case, and 0, 9,
+and 10 in the pair-wise table.
+
 ## 2. Constraints and Infeasible Combinations
 
 **Infeasible combination:** customerType = NEW with

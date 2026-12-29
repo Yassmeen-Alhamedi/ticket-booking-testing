@@ -1,21 +1,34 @@
+
 package edu.course.booking;
 
 public class BookingRequest {
 
-    private String customerId;
-    private String eventId;
-    private int ticketQuantity;
-    private int pricePerTicketInCents;
+    private final String customerId;
+    private final String eventId;
+    private final int ticketQuantity;
+    private final int pricePerTicketInCents;
 
-    public BookingRequest(String customerId, String eventId,
-                          int ticketQuantity, int pricePerTicketInCents) {
+    // Milestone 2 fields
+    private final CustomerType customerType;
+    private final int totalOrdersInLastYear;
+    private final boolean subscribedToNewsletter;
 
-     
+    public BookingRequest(
+            String customerId,
+            String eventId,
+            int ticketQuantity,
+            int pricePerTicketInCents,
+            CustomerType customerType,
+            int totalOrdersInLastYear,
+            boolean subscribedToNewsletter) {
 
         this.customerId = customerId;
         this.eventId = eventId;
         this.ticketQuantity = ticketQuantity;
         this.pricePerTicketInCents = pricePerTicketInCents;
+        this.customerType = customerType;
+        this.totalOrdersInLastYear = totalOrdersInLastYear;
+        this.subscribedToNewsletter = subscribedToNewsletter;
     }
 
     public String getCustomerId() {
@@ -32,5 +45,17 @@ public class BookingRequest {
 
     public int getPricePerTicketInCents() {
         return pricePerTicketInCents;
+    }
+
+    public CustomerType getCustomerType() {
+        return customerType;
+    }
+
+    public int getTotalOrdersInLastYear() {
+        return totalOrdersInLastYear;
+    }
+
+    public boolean isSubscribedToNewsletter() {
+        return subscribedToNewsletter;
     }
 }

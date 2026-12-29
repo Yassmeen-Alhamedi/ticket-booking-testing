@@ -6,34 +6,45 @@ public class BookingManager {
     private final IEventRepository eventRepository;
     private final IPaymentGateway paymentGateway;
     private final INotificationService notificationService;
+    private final DiscountCalculator discountCalculator;
 
     // Constructor Dependency Injection
     public BookingManager(
             IEventRepository eventRepository,
             IPaymentGateway paymentGateway,
-            INotificationService notificationService) {
+            INotificationService notificationService,
+            DiscountCalculator discountCalculator) {
 
         this.eventRepository = eventRepository;
         this.paymentGateway = paymentGateway;
         this.notificationService = notificationService;
+        this.discountCalculator = discountCalculator;
     }
 
-    /**
-     * Books tickets for a valid request.
-     *
-     * @throws IllegalArgumentException if the request is null or invalid
-     * @throws EventSoldOutException if the event is sold out
-     * @throws IllegalStateException if payment fails
-     */
     public String bookTicket(BookingRequest request) {
 
-        // 1. Validate the booking request
+        // 1. Validate basic booking information
         validateRequest(request);
 
-        // 2. Calculate the total amount
-        int totalAmountInCents = calculateTotalAmount(request);
+        // 2. Calculate subtotal
+        int subtotalInCents = calculateSubtotal(request);
 
-        // 3. Check if the event is sold out
+        // 3. Calculate discount percentage
+        int discountPercentage = discountCalculator.calculateDiscount(
+                request.getCustomerType(),
+                request.getTotalOrdersInLastYear(),
+                request.isSubscribedToNewsletter()
+        );
+
+        // 4. Calculate discount amount
+        int discountInCents = (int) (
+                (long) subtotalInCents * discountPercentage / 100
+        );
+
+        // 5. Calculate final amount
+        int finalAmountInCents = subtotalInCents - discountInCents;
+
+        // 6. Check event availability
         boolean soldOut = eventRepository.isSoldOut(
                 request.getEventId()
         );
@@ -42,71 +53,83 @@ public class BookingManager {
             throw new EventSoldOutException(request.getEventId());
         }
 
-        // 4. Process payment
-        // A null or blank transaction ID means payment failed.
+        // 7. Process payment using final amount
         String transactionId = paymentGateway.processPayment(
                 request.getCustomerId(),
-                totalAmountInCents
+                finalAmountInCents
         );
 
         if (transactionId == null || transactionId.isBlank()) {
             throw new IllegalStateException("Payment failed");
         }
 
-        // 5. Create and save the booking
+        // 8. Create and save booking
         Booking booking = new Booking(
                 request.getCustomerId(),
                 request.getEventId(),
                 request.getTicketQuantity(),
-                totalAmountInCents,
+                finalAmountInCents,
                 transactionId
         );
 
         eventRepository.saveBooking(booking);
 
-        // 6. Send booking confirmation
+        // 9. Send confirmation
         notificationService.sendConfirmation(
                 request.getCustomerId()
         );
 
-        // 7. Return the transaction ID
         return transactionId;
     }
 
     private void validateRequest(BookingRequest request) {
 
         if (request == null) {
-            throw new IllegalArgumentException("Request cannot be null");
+            throw new IllegalArgumentException(
+                    "Request cannot be null"
+            );
         }
 
         if (request.getCustomerId() == null ||
                 request.getCustomerId().isBlank()) {
-            throw new IllegalArgumentException("Invalid customer ID");
+            throw new IllegalArgumentException(
+                    "Invalid customer ID"
+            );
         }
 
         if (request.getEventId() == null ||
                 request.getEventId().isBlank()) {
-            throw new IllegalArgumentException("Invalid event ID");
+            throw new IllegalArgumentException(
+                    "Invalid event ID"
+            );
         }
 
         if (request.getTicketQuantity() < 1 ||
                 request.getTicketQuantity() > 5) {
-            throw new IllegalArgumentException("Invalid ticket quantity");
+            throw new IllegalArgumentException(
+                    "Invalid ticket quantity"
+            );
         }
 
         if (request.getPricePerTicketInCents() <= 0) {
-            throw new IllegalArgumentException("Invalid ticket price");
+            throw new IllegalArgumentException(
+                    "Invalid ticket price"
+            );
         }
     }
 
-    private int calculateTotalAmount(BookingRequest request) {
+    private int calculateSubtotal(BookingRequest request) {
+
         try {
             return Math.multiplyExact(
                     request.getTicketQuantity(),
                     request.getPricePerTicketInCents()
             );
         } catch (ArithmeticException e) {
-            throw new IllegalArgumentException("Total amount is too large");
+            throw new IllegalArgumentException(
+                    "Subtotal is too large",
+                    e
+            );
         }
     }
 }

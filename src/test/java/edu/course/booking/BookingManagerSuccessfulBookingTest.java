@@ -24,39 +24,53 @@ class BookingManagerSuccessfulBookingTest {
     @Mock
     private INotificationService notificationService;
 
+    @Mock
+    private DiscountCalculator discountCalculator;
+
     @InjectMocks
     private BookingManager bookingManager;
 
     @Test
-    void shouldBookTicketSuccessfully() {
+    void shouldBookTicketSuccessfullyWithDiscount() {
 
         // Arrange
         BookingRequest request = new BookingRequest(
                 "C101",
                 "E201",
                 2,
-                1500
+                1500,
+                CustomerType.NEW,
+                0,
+                false
         );
+
+        when(discountCalculator.calculateDiscount(
+                CustomerType.NEW, 0, false))
+                .thenReturn(5);
 
         when(eventRepository.isSoldOut("E201"))
                 .thenReturn(false);
 
-        when(paymentGateway.processPayment("C101", 3000))
+        when(paymentGateway.processPayment("C101", 2850))
                 .thenReturn("TX123");
 
         // Act
         String result = bookingManager.bookTicket(request);
 
-        // Assert: Check returned transaction ID
+        // Assert: Verify transaction ID
         assertEquals("TX123", result);
 
-        // Verify event availability check
+        // Verify discount calculation
+        verify(discountCalculator, times(1))
+                .calculateDiscount(CustomerType.NEW, 0, false);
+
+        // Verify event availability
         verify(eventRepository, times(1))
                 .isSoldOut("E201");
 
-        // Verify payment with calculated amount
+        // Verify payment uses the discounted amount
         verify(paymentGateway, times(1))
-                .processPayment("C101", 3000);
+                .processPayment("C101", 2850);
 
         // Verify booking was saved
         ArgumentCaptor<Booking> captor =
@@ -70,10 +84,13 @@ class BookingManagerSuccessfulBookingTest {
         assertEquals("C101", savedBooking.getCustomerId());
         assertEquals("E201", savedBooking.getEventId());
         assertEquals(2, savedBooking.getTicketQuantity());
-        assertEquals(3000, savedBooking.getTotalAmountInCents());
+
+        // The saved booking must contain the final discounted amount
+        assertEquals(2850, savedBooking.getTotalAmountInCents());
+
         assertEquals("TX123", savedBooking.getTransactionId());
 
-        // Verify confirmation was sent
+        // Verify confirmation
         verify(notificationService, times(1))
                 .sendConfirmation("C101");
     }

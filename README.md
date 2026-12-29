@@ -1,22 +1,87 @@
-# Software Testing Semester Project Starter
 
-This repository contains the setup and templates for the semester Ticket Booking System project. It provides configuration and guidance only. It does **not** provide solutions to the assessed requirements.
+# Software Testing – Ticket Booking System
 
-## Quick start
+## Project Overview
 
-### Requirements
+This project implements a Ticket Booking System using Java 17, Maven, JUnit 5, and Mockito.
 
-- Java 17 or later
-- Maven 3.9 or later
-- Git
+The system supports ticket booking, request validation, payment processing, booking confirmation, and customer-based discounts.
 
-Check your installation:
+## Milestone 1 – Booking Management
 
-```bash
-java -version
-mvn -version
-git --version
+The booking workflow includes:
+
+- Booking request validation.
+- Event availability checking.
+- Total ticket amount calculation.
+- Payment processing.
+- Saving successful bookings.
+- Sending booking confirmations.
+
+## Milestone 2 – Discount Integration
+
+Milestone 2 extends the booking workflow with customer-based discounts.
+
+### Customer Information
+
+BookingRequest includes:
+
+- `CustomerType`: NEW, REGULAR, or PREMIUM.
+- `totalOrdersInLastYear`: number of customer orders.
+- `subscribedToNewsletter`: newsletter subscription status.
+
+### Discount Rules
+
+DiscountCalculator applies the following rules:
+
+- Base discount: 5%.
+- Newsletter subscription bonus: 2%.
+- REGULAR customer bonus: 3%.
+- PREMIUM customer bonus: 5%.
+- Loyalty bonus for 10 or more orders: 5%.
+- Maximum discount: 15%.
+
+Invalid inputs, including null customer types, negative order counts, and infeasible NEW customers with 10 or more orders, are rejected with IllegalArgumentException.
+
+### Discounted Booking Amount
+
+BookingManager calculates:
+
+```text
+subtotalInCents = ticketQuantity * pricePerTicketInCents
+
+discountInCents = subtotalInCents * discountPercentage / 100
+
+finalAmountInCents = subtotalInCents - discountInCents
 ```
+
+Integer division is used when calculating the discount amount.
+
+The final discounted amount is passed to IPaymentGateway and stored in the Booking.
+
+## Testing
+
+The project uses:
+
+- JUnit 5 for automated testing.
+- Mockito for test doubles and interaction verification.
+- Parameterized tests for discount calculation.
+- Focused tests for invalid inputs, infeasible combinations, and discount limits.
+- A booking integration test verifying that the discounted amount reaches the payment gateway.
+
+## Project Structure
+
+- `src/main/java/edu/course/booking/` – Production classes.
+- `src/test/java/edu/course/booking/` – Unit and integration tests.
+- `docs/` – Reports, templates, and project guides.
+
+## Requirements
+
+- Java 17 or later.
+- Maven 3.9 or later.
+- Git.
+
+## Running the Tests
 
 Run all tests:
 
@@ -24,36 +89,23 @@ Run all tests:
 mvn clean test
 ```
 
-Generate the optional JaCoCo report:
+Generate the JaCoCo coverage report:
 
 ```bash
 mvn clean test jacoco:report
 ```
 
-The HTML report will be available at `target/site/jacoco/index.html`.
+The HTML coverage report is generated at:
 
-## Where to work
+`target/site/jacoco/index.html`
 
-- Production code: `src/main/java/edu/course/booking/`
-- Test code: `src/test/java/edu/course/booking/`
-- Report and submission templates: `docs/templates/`
-- Student guides: `docs/guides/`
+## Development Workflow
 
-You may add small supporting classes and packages when needed. Do not add a GUI, database, REST API, or real external integrations.
+The project follows Test-Driven Development:
 
-## Suggested workflow
+1. Write a test.
+2. Implement the required behavior.
+3. Refactor while keeping tests passing.
 
-1. Read `PROJECT_SPECIFICATION.md`.
-2. Add all team members to the repository.
-3. Complete `docs/templates/TEAM_CONTRIBUTION_MATRIX.md` as work progresses.
-4. For TDD work, commit the failing test, the minimum implementation, and any meaningful refactoring.
-5. Run `mvn clean test` before pushing.
-6. Complete the report, manifest, AI declaration/log, and checklist.
-7. Create the Moodle submission using the script in `scripts/` or the equivalent commands in the submission guide.
-
-## Important
-
-- Do not commit passwords, tokens, private data, or build output.
-- All group members must make meaningful commits from their own accounts.
-- AI-assisted work must be reviewed, verified, and disclosed as required by the specification.
-- The submitted commit hash must match the assessed repository state.
+All team members are responsible for reviewing and understanding the submitted code.
+AI-assisted contributions are documented in the AI Use Log.

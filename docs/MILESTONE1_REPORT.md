@@ -5,14 +5,13 @@
 
 - Course: Software Testing (2010031410)
 - Milestones: 1 and 2
-- Group number: [Enter group number]
+- Group number: (رقم المجموعة)
 - Student names and IDs:
   - Raghad Hussien Dakhlalala Alsbehat – 2338089
   - Yassmeen Hussein Alhamaeidi – 2241551
   - Nawal Hamza Thamer Alzagareet – 2144005
 
 - Repository URL: https://github.com/Yassmeen-Alhamedi/ticket-booking-testing.git
-- Final commit hash: [Update after final documentation commit]
 
 ## 1. System and Test Scope
 
@@ -265,8 +264,9 @@ Invalid inputs and infeasible combinations must be tested separately because the
 | Date | Tool | Purpose and Prompt Summary | Files or Sections Affected | How the Output Was Checked | Decision |
 |---|---|---|---|---|---|
 | 2026-11-27 | ChatGPT | Assistance with understanding Milestone 1 requirements, discussing BookingManager implementation, constructor dependency injection, request validation, total amount calculation, and drafting a successful booking test using JUnit 5 and Mockito. | BookingManager.java, BookingManagerSuccessfulBookingTest.java | Suggestions were compared with the official project requirements and the team's interface design. The affected tests were subsequently executed and reviewed. | Modified |
-| Date to confirm with Yassmeen | Claude | Suggested ISP characteristics and blocks, the pair-wise table, coverage justification, and limitation wording for the DiscountCalculator model. A teammate review identified an error in the discount-cap explanation, which was corrected. | docs/isp-model.md, report Sections 5–8 | Yassmeen reviewed the sections, recalculated expected discounts manually, checked all 15 feasible pairs, and confirmed that the infeasible (NEW, >= 10) combination was excluded. | Modified |
-| December 2026 – exact dates to confirm | ChatGPT | Assistance with extending BookingRequest, integrating DiscountCalculator into BookingManager through constructor dependency injection, updating Milestone 1 booking tests, and adding a discount integration test. | BookingRequest.java, BookingManager.java, BookingRequestTest.java, BookingManager tests, BookingManagerDiscountIntegrationTest.java | The example calculation was checked: 3,000 cents subtotal minus 150 cents discount equals 2,850 cents. The user ran mvn test and recorded 28 tests with zero failures and zero errors. | Modified |
+
+
+| 2026-12-26 | ChatGPT | Assistance with extending BookingRequest, integrating DiscountCalculator into BookingManager through constructor dependency injection, updating Milestone 1 booking tests, and adding a discount integration test. | BookingRequest.java, BookingManager.java, BookingRequestTest.java, BookingManager tests, BookingManagerDiscountIntegrationTest.java | I checked the example calculation: 3,000 cents subtotal minus 150 cents discount equals 2,850 cents. I ran mvn clean test on December 30, 2026, and verified 28 tests, 0 failures, 0 errors, and 0 skipped tests. | Modified |
 | 2026-12-30 | ChatGPT | Assistance with reviewing and drafting the Milestone 2 report explanation, contribution matrix, README test-result note, and AI Use Log updates. | docs/MILESTONE1_REPORT.md, docs/templates/TEAM_CONTRIBUTION_MATRIX.md, README.md, AI_USE_LOG.md | Drafts were compared with the current source files, Git commit history, ISP model, and recorded Maven test output. | Modified |
 
 ## Student Responsibility

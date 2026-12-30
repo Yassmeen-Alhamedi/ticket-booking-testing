@@ -41,11 +41,11 @@ DiscountCalculator applies the following rules:
 - Loyalty bonus for 10 or more orders: 5%.
 - Maximum discount: 15%.
 
-Invalid inputs, including null customer types, negative order counts, and infeasible NEW customers with 10 or more orders, are rejected with IllegalArgumentException.
+Invalid inputs, including null customer types, negative order counts, and the infeasible combination of a NEW customer with 10 or more orders, are rejected with IllegalArgumentException.
 
 ### Discounted Booking Amount
 
-BookingManager calculates:
+BookingManager calculates the discounted booking amount as follows:
 
 ```text
 subtotalInCents = ticketQuantity * pricePerTicketInCents
@@ -67,7 +67,25 @@ The project uses:
 - Mockito for test doubles and interaction verification.
 - Parameterized tests for discount calculation.
 - Focused tests for invalid inputs, infeasible combinations, and discount limits.
-- A booking integration test verifying that the discounted amount reaches the payment gateway.
+- A booking integration test using the real DiscountCalculator to verify that the discounted amount reaches the payment gateway and is stored in the booking.
+
+### Latest Recorded Test Run
+
+The latest local clean test run was performed on December 30, 2026, using:
+
+```bash
+mvn clean test
+```
+
+Test results:
+
+- Tests run: 28
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Result: BUILD SUCCESS
+
+The JaCoCo report was also generated successfully and analyzed 8 classes.
 
 ## Project Structure
 
@@ -107,5 +125,4 @@ The project follows Test-Driven Development:
 2. Implement the required behavior.
 3. Refactor while keeping tests passing.
 
-All team members are responsible for reviewing and understanding the submitted code.
-AI-assisted contributions are documented in the AI Use Log.
+All team members are responsible for reviewing and understanding the submitted work. AI-assisted contributions are documented in the AI Use Log.

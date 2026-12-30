@@ -69,6 +69,22 @@ The project uses:
 - Focused tests for invalid inputs, infeasible combinations, and discount limits.
 - A booking integration test verifying that the discounted amount reaches the payment gateway.
 
+### Latest Recorded Test Run
+
+The latest recorded local test run for the Milestone 2 booking integration was performed on December 26, 2026, using:
+
+```bash
+mvn test
+```
+
+- Tests run: 28
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Result: BUILD SUCCESS
+
+Note: JaCoCo reported that the execution data for IEventRepository did not match the current class. The coverage report should be regenerated from a clean build before final submission.
+
 ## Project Structure
 
 - `src/main/java/edu/course/booking/` – Production classes.
@@ -107,5 +123,4 @@ The project follows Test-Driven Development:
 2. Implement the required behavior.
 3. Refactor while keeping tests passing.
 
-All team members are responsible for reviewing and understanding the submitted code.
-AI-assisted contributions are documented in the AI Use Log.
+All team members are responsible for reviewing and understanding the submitted code. AI-assisted contributions are documented in the AI Use Log.
